@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeQuest: Jornada do Programador</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <section id="startScreen" class="screen screen--start is-active">
+      <div class="scanlines" aria-hidden="true"></div>
+      <div class="start-panel pixel-panel">
+        <p id="startKicker" class="kicker">Projeto educativo em pixel art</p>
+        <h1>CodeQuest</h1>
+        <h2 id="startSubtitle">Jornada do Programador</h2>
+        <label class="name-field" for="playerNameInput">
+          <span id="playerNameLabel">Nome do jogador</span>
+          <input id="playerNameInput" type="text" maxlength="18" autocomplete="off" placeholder="Digite seu nome">
+        </label>
+        <div class="menu-grid">
+          <button id="newGameBtn" class="pixel-button primary">Novo Jogo</button>
+          <button id="continueBtn" class="pixel-button">Continuar</button>
+          <button id="languageBtn" class="pixel-button">Selecionar Idioma</button>
+          <button id="creditsBtn" class="pixel-button">Créditos</button>
+        </div>
+        <p id="saveNotice" class="save-notice">Seu progresso fica salvo neste navegador usando localStorage.</p>
+      </div>
+    </section>
+
+    <main id="gameShell" class="game-shell hidden">
+      <header class="hud pixel-panel">
+        <div class="hud-block">
+          <span id="hudPlayerLabel" class="hud-label">Jogador</span>
+          <strong id="hudPlayerName">Ada</strong>
+        </div>
+        <div class="hud-block">
+          <span id="hudLevelLabel" class="hud-label">Nível</span>
+          <strong id="hudLevel">1</strong>
+        </div>
+        <div class="hud-block hud-block--wide">
+          <span id="hudXpLabel" class="hud-label">XP</span>
+          <div class="bar">
+            <span id="xpBar" style="width: 0%"></span>
+          </div>
+          <small id="hudXpText">0 / 100</small>
+        </div>
+        <div class="hud-block hud-block--wide">
+          <span id="hudTechLabel" class="hud-label">Tecnologia atual</span>
+          <strong id="hudTech">Vila do HTML</strong>
+          <div class="bar bar--tech">
+            <span id="techBar" style="width: 0%"></span>
+          </div>
+          <small id="hudProgressText">0 / 0</small>
+        </div>
+        <div class="hud-actions">
+          <button id="saveBtn" class="icon-button" title="Salvar">💾</button>
+          <button id="menuBtn" class="icon-button" title="Menu">☰</button>
+          <button id="hudLanguageBtn" class="icon-button" title="Idioma">文</button>
+        </div>
+      </header>
+
+      <section class="game-stage pixel-panel">
+        <canvas id="gameCanvas" width="960" height="540" aria-label="Mapa 2D do CodeQuest"></canvas>
+        <div id="tutorialCard" class="tutorial-card pixel-panel hidden">
+          <h3 id="tutorialTitle">Primeiros passos</h3>
+          <p id="tutorialText">Use WASD ou as setas para andar. Pressione E, Enter ou Espaço perto de portais e NPCs para interagir.</p>
+          <button id="tutorialOkBtn" class="pixel-button primary">Começar</button>
+        </div>
+        <div id="dialogueBox" class="dialogue-box">
+          <strong id="dialogueTitle">Mentora Ada</strong>
+          <p id="dialogueText">Explore a Vila do HTML para iniciar sua jornada.</p>
+        </div>
+      </section>
+
+      <section class="touch-controls" aria-label="Controles de toque">
+        <div class="dpad">
+          <button data-touch-key="w">▲</button>
+          <button data-touch-key="a">◀</button>
+          <button data-touch-key="s">▼</button>
+          <button data-touch-key="d">▶</button>
+        </div>
+        <button id="touchActionBtn" class="touch-action">E</button>
+      </section>
+    </main>
+
+    <section id="challengeModal" class="modal hidden" aria-modal="true" role="dialog">
+      <div class="modal-card pixel-panel challenge-card">
+        <div class="challenge-header">
+          <div>
+            <p id="challengeArea" class="kicker">Vila do HTML</p>
+            <h2 id="challengeEnemy">Bug de Sintaxe</h2>
+          </div>
+          <button class="icon-button close-modal" data-close="challengeModal">×</button>
+        </div>
+        <div class="enemy-box" aria-hidden="true">
+          <canvas id="enemyCanvas" width="160" height="120"></canvas>
+        </div>
+        <p id="challengeMeta" class="challenge-meta">Nível 1: Básico • +10 XP</p>
+        <h3 id="questionText" class="question-text">Pergunta</h3>
+        <div id="answerList" class="answer-list"></div>
+        <div id="challengeFeedback" class="feedback hidden"></div>
+        <div class="challenge-footer">
+          <button id="nextQuestionBtn" class="pixel-button primary hidden">Continuar</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="languageModal" class="modal hidden" aria-modal="true" role="dialog">
+      <div class="modal-card pixel-panel">
+        <div class="modal-title-row">
+          <h2 id="languageTitle">Selecionar idioma</h2>
+          <button class="icon-button close-modal" data-close="languageModal">×</button>
+        </div>
+        <div class="language-options">
+          <button id="ptBtn" class="pixel-button primary">Português</button>
+          <button id="enBtn" class="pixel-button">English</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="menuModal" class="modal hidden" aria-modal="true" role="dialog">
+      <div class="modal-card pixel-panel">
+        <div class="modal-title-row">
+          <h2 id="menuTitle">Menu</h2>
+          <button class="icon-button close-modal" data-close="menuModal">×</button>
+        </div>
+        <div class="menu-stack">
+          <button id="achievementsBtn" class="pixel-button">Conquistas</button>
+          <button id="soundBtn" class="pixel-button">Som: ligado</button>
+          <button id="manualSaveBtn" class="pixel-button">Salvar progresso</button>
+          <button id="resetBtn" class="pixel-button danger">Resetar progresso</button>
+          <button id="backToTitleBtn" class="pixel-button">Voltar ao início</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="achievementsModal" class="modal hidden" aria-modal="true" role="dialog">
+      <div class="modal-card pixel-panel modal-card--wide">
+        <div class="modal-title-row">
+          <h2 id="achievementsTitle">Conquistas</h2>
+          <button class="icon-button close-modal" data-close="achievementsModal">×</button>
+        </div>
+        <div id="achievementList" class="achievement-list"></div>
+        <h3 id="progressTitle" class="progress-title">Progresso por tecnologia</h3>
+        <div id="techProgressList" class="tech-progress-list"></div>
+      </div>
+    </section>
+
+    <section id="creditsModal" class="modal hidden" aria-modal="true" role="dialog">
+      <div class="modal-card pixel-panel">
+        <div class="modal-title-row">
+          <h2 id="creditsTitle">Créditos</h2>
+          <button class="icon-button close-modal" data-close="creditsModal">×</button>
+        </div>
+        <p id="creditsText">CodeQuest é um projeto educativo criado com HTML, CSS, JavaScript, Canvas API e localStorage.</p>
+      </div>
+    </section>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+  </div>
+
+  <script src="questions.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
